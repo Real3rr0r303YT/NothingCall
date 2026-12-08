@@ -13,7 +13,13 @@
 package com.real3rr0r303yt.nothingcall.ui.screens
 
 import android.provider.CallLog
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,9 +40,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,12 +62,28 @@ import com.real3rr0r303yt.nothingcall.util.Format
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Recents filter; rejected and blocked calls count as missed because nobody answered. */
+enum class RecentFilter(val label: Int) {
+    All(R.string.filter_all),
+    Missed(R.string.filter_missed),
+    Incoming(R.string.filter_incoming),
+    Outgoing(R.string.filter_outgoing);
+
+    fun matches(type: Int): Boolean = when (this) {
+        All -> true
+        Missed -> type == CallLog.Calls.MISSED_TYPE || type == CallLog.Calls.REJECTED_TYPE || type == CallLog.Calls.BLOCKED_TYPE
+        Incoming -> type == CallLog.Calls.INCOMING_TYPE
+        Outgoing -> type == CallLog.Calls.OUTGOING_TYPE
+    }
+}
+
 @Composable
 fun RecentsScreen(refreshKey: Int, onCall: (String) -> Unit) {
     val context = LocalContext.current
     val entries by produceState<List<CallLogEntry>?>(initialValue = null, refreshKey) {
         value = withContext(Dispatchers.IO) { CallLogRepository.load(context) }
     }
+    var filter by rememberSaveable { mutableStateOf(RecentFilter.All) }
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.tab_recents))
@@ -66,9 +92,45 @@ fun RecentsScreen(refreshKey: Int, onCall: (String) -> Unit) {
             !CallLogRepository.hasPermission(context) -> EmptyState(stringResource(R.string.permission_missing))
             list == null -> Unit
             list.isEmpty() -> EmptyState(stringResource(R.string.recents_empty))
-            else -> LazyColumn(Modifier.fillMaxSize()) {
-                items(list, key = { it.id }) { entry -> RecentRow(entry, onCall) }
+            else -> {
+                FilterRow(list, filter) { filter = it }
+                val shown = list.filter { filter.matches(it.type) }
+                if (shown.isEmpty()) {
+                    EmptyState(stringResource(R.string.filter_empty))
+                } else {
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        items(shown, key = { it.id }) { entry -> RecentRow(entry, onCall) }
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun FilterRow(list: List<CallLogEntry>, selected: RecentFilter, onSelect: (RecentFilter) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RecentFilter.entries.forEach { f ->
+            val active = f == selected
+            val count = list.count { f.matches(it.type) }
+            val shape = RoundedCornerShape(50)
+            Text(
+                text = stringResource(f.label) + "  " + count,
+                color = if (active) NColors.Black else NColors.White,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .clip(shape)
+                    .border(1.dp, if (active) NColors.White else NColors.Outline, shape)
+                    .background(if (active) NColors.White else NColors.Black)
+                    .clickable { onSelect(f) }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            )
         }
     }
 }

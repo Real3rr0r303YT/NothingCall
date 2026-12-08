@@ -17,7 +17,7 @@ NothingCall ist eine vollständige Telefon-App (Standard-Dialer) mit tiefschwarz
 - **Anrufaufnahme**: manuell oder automatisch, AES-256-GCM-verschlüsselt, Wiedergabeliste mit Suchleiste und Export
 - **In-Call-Soundboard** (inspiriert von One UI): 8 integrierte, synthetisch erzeugte Clips sowie eigene importierte Clips (verschlüsselt gespeichert)
 - **Kontakte**: Systemkontakte (nur lesend) und **private, verschlüsselte Kontakte**, die nur in NothingCall existieren
-- **Anrufverlauf** mit verpassten Anrufen in Rot
+- **Anrufverlauf** mit verpassten Anrufen in Rot und Filtern (Alle, Verpasst, Eingehend, Ausgehend) samt Anzahl
 - **Widget**: Favoriten (markierte Kontakte) mit einem Tipp – öffnet den Wähler mit Nummer, ruft nie versehentlich an
 - **Deutsch & Englisch**: folgt automatisch der Systemsprache oder lässt sich in den Einstellungen umschalten
 
@@ -58,7 +58,7 @@ NothingCall is a full replacement phone app (default dialer) with a true-black O
 - **Call recording**: manual or automatic, AES-256-GCM encrypted, playlist with seek bar and export
 - **In-call soundboard** (inspired by One UI): 8 built-in procedurally synthesized clips plus your own imported clips (stored encrypted)
 - **Contacts**: system contacts (read-only) plus **private encrypted contacts** that exist only inside NothingCall
-- **Call history** with missed calls in red
+- **Call history** with missed calls in red and filters (all, missed, incoming, outgoing) with counts
 - **Widget**: starred contacts one tap away – opens the dialer with the number, never calls by accident
 - **German & English**: follows the system language automatically or can be switched in settings
 
