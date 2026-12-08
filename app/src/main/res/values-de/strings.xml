@@ -37,6 +37,11 @@
 
     <!-- Recents -->
     <string name="recents_empty">Noch keine Anrufe</string>
+    <string name="filter_all">Alle</string>
+    <string name="filter_missed">Verpasst</string>
+    <string name="filter_incoming">Eingehend</string>
+    <string name="filter_outgoing">Ausgehend</string>
+    <string name="filter_empty">Keine Anrufe für diesen Filter</string>
     <string name="call_type_incoming">Eingehend</string>
     <string name="call_type_outgoing">Ausgehend</string>
     <string name="call_type_missed">Verpasst</string>

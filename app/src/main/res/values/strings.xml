@@ -39,6 +39,11 @@
 
     <!-- Recents -->
     <string name="recents_empty">No calls yet</string>
+    <string name="filter_all">All</string>
+    <string name="filter_missed">Missed</string>
+    <string name="filter_incoming">Incoming</string>
+    <string name="filter_outgoing">Outgoing</string>
+    <string name="filter_empty">No calls match this filter</string>
     <string name="call_type_incoming">Incoming</string>
     <string name="call_type_outgoing">Outgoing</string>
     <string name="call_type_missed">Missed</string>
