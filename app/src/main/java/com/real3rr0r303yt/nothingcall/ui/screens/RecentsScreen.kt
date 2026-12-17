@@ -42,6 +42,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,13 +55,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.real3rr0r303yt.nothingcall.R
+import com.real3rr0r303yt.nothingcall.data.BlockedNumbersRepository
 import com.real3rr0r303yt.nothingcall.data.CallLogEntry
 import com.real3rr0r303yt.nothingcall.data.CallLogRepository
 import com.real3rr0r303yt.nothingcall.ui.components.EmptyState
 import com.real3rr0r303yt.nothingcall.ui.components.ScreenHeader
 import com.real3rr0r303yt.nothingcall.ui.theme.NColors
 import com.real3rr0r303yt.nothingcall.util.Format
+import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Recents filter; rejected and blocked calls count as missed because nobody answered. */
@@ -148,6 +153,13 @@ private fun RecentRow(entry: CallLogEntry, onCall: (String) -> Unit) {
         else -> Icons.Filled.CallReceived to R.string.call_type_incoming
     }
     val title = entry.name ?: entry.number.ifBlank { stringResource(R.string.unknown_number) }
+    val scope = rememberCoroutineScope()
+    val canBlock = remember { entry.number.isNotBlank() && BlockedNumbersRepository.canBlock(context) }
+    val blocked by produceState(false, entry.number, canBlock) {
+        if (canBlock) value = withContext(Dispatchers.IO) { BlockedNumbersRepository.isBlocked(context, entry.number) }
+    }
+    var blockedNow by remember { mutableStateOf<Boolean?>(null) }
+    val isBlocked = blockedNow ?: blocked
     Row(
         Modifier
             .fillMaxWidth()
@@ -175,6 +187,30 @@ private fun RecentRow(entry: CallLogEntry, onCall: (String) -> Unit) {
                 }
             }
             Text(meta, color = NColors.Gray, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (canBlock) {
+            IconButton(onClick = {
+                scope.launch {
+                    val target = !isBlocked
+                    val ok = withContext(Dispatchers.IO) {
+                        if (target) BlockedNumbersRepository.block(context, entry.number)
+                        else BlockedNumbersRepository.unblock(context, entry.number)
+                    }
+                    if (ok) blockedNow = target
+                    val msg = when {
+                        !ok -> R.string.block_failed
+                        target -> R.string.block_done
+                        else -> R.string.unblock_done
+                    }
+                    Toast.makeText(context, context.getString(msg, entry.number), Toast.LENGTH_SHORT).show()
+                }
+            }) {
+                Icon(
+                    Icons.Filled.Block,
+                    stringResource(if (isBlocked) R.string.unblock_number else R.string.block_number),
+                    tint = if (isBlocked) NColors.Red else NColors.Gray,
+                )
+            }
         }
         if (entry.number.isNotBlank()) {
             IconButton(onClick = { onCall(entry.number) }) {

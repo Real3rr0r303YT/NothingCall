@@ -46,6 +46,11 @@
     <string name="call_type_outgoing">Ausgehend</string>
     <string name="call_type_missed">Verpasst</string>
     <string name="call_type_rejected">Abgelehnt</string>
+    <string name="block_number">Nummer blockieren</string>
+    <string name="unblock_number">Blockierung aufheben</string>
+    <string name="block_done">%1$s blockiert</string>
+    <string name="unblock_done">%1$s nicht mehr blockiert</string>
+    <string name="block_failed">%1$s konnte nicht geändert werden. NothingCall als Standard-Telefon-App festlegen.</string>
     <string name="call_type_blocked">Blockiert</string>
 
     <!-- Contacts -->
